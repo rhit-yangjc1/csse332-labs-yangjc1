@@ -3,8 +3,8 @@
  *
  * Implementation of the memory area with several types.
  *
- * @author <Your name>
- * @date   <Date last modified>
+ * @author Joshua Yang
+ * @date   12/7/2026
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,8 +21,10 @@
 void *
 getmem(int nc, int ni)
 {
-  // TODO: Add your code here...
-  return 0;
+  int *data = malloc(HLEN + nc*sizeof(char) + ni*sizeof(int));
+  *data = ni;
+  *(data+1) = nc;
+  return (void *) (data + 2); //we are keeping ni and nc header in front of data
 }
 
 /**
@@ -31,7 +33,7 @@ getmem(int nc, int ni)
 void
 freemem(void *mem)
 {
-  // TODO: Add your code here...
+  free((int *)mem - 2);
 }
 
 /**
@@ -40,8 +42,7 @@ freemem(void *mem)
 int
 getnc(void *mem)
 {
-  // TODO: Add your code here...
-  return -1;
+  return *((int *)mem-1);
 }
 
 /**
@@ -50,8 +51,7 @@ getnc(void *mem)
 int
 getni(void *mem)
 {
-  // TODO: Add your code here...
-  return -1;
+  return *((int *)mem-2);
 }
 
 /**
@@ -60,8 +60,10 @@ getni(void *mem)
 char *
 getstr(void *mem)
 {
-  // TODO: Add your code here...
-  return 0;
+  if(getnc(mem) == 0)
+    return 0;
+  else
+    return (char *)((int *)mem + getni(mem));
 }
 
 /**
@@ -70,8 +72,10 @@ getstr(void *mem)
 int *
 getintptr(void *mem)
 {
-  // TODO: Add your code here...
-  return 0;
+  if(getni(mem) == 0)
+    return 0;
+  else
+    return mem;
 }
 
 /**
@@ -80,8 +84,10 @@ getintptr(void *mem)
 int
 getint_at(void *mem, int idx, int *res)
 {
-  // TODO: Add your code here...
-  return -1;
+  if(idx >= getni(mem))
+    return -1;
+  *res = *((int *)mem + idx);
+  return 0;
 }
 
 /**
@@ -90,8 +96,10 @@ getint_at(void *mem, int idx, int *res)
 int
 setint_at(void *mem, int idx, int val)
 {
-  // TODO: Add your code here...
-  return -1;
+  if(idx >= getni(mem))
+    return -1;
+  *((int *)mem + idx) = val;
+  return 0;
 }
 
 /**
@@ -100,6 +108,16 @@ setint_at(void *mem, int idx, int val)
 size_t
 cpstr(void *mem, const char *str, size_t len)
 {
-  // TODO: Add your code here...
-  return 0;
+  char *dest = getstr(mem);
+  if(len < getnc(mem))
+  {
+    memcpy(dest, str, len);
+    return len+1;
+  }
+  else
+  {
+    memcpy(dest, str, getnc(mem) - 1);
+    *(dest + getnc(mem)-1) = '\0';
+    return getnc(mem);
+  }
 }
